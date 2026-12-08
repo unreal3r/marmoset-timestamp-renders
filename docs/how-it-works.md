@@ -38,6 +38,19 @@ Rendering from the plugin is simpler and needs no background work.
 and `close()`. There is no docking or workspace API, and Toolbag doesn't let plugin
 windows be dragged into the main layout.
 
+## Why it can't start automatically
+
+Toolbag has no setting to run a plugin at startup. Its embedded Python does run a
+`sitecustomize.py` placed in the user `site-packages` folder
+(`~/Library/Application Support/Marmoset Toolbag 5/site-packages`) when Toolbag starts, and
+`import mset` works there. But no plugin is running yet at that point, and functions that
+belong to a running plugin crash Toolbag instead of raising an error. `mset.getPluginPath()`
+called from `sitecustomize.py` segfaults Toolbag 5 (build 5033) on startup.
+
+Opening the plugin window and wiring up its buttons both need a running plugin, and the
+API has no function to start one. So the plugin can't safely start itself from there.
+**Don't put plugin code in `sitecustomize.py`.** Use the menu or the launcher below.
+
 ## Launcher (macOS)
 
 `launcher/Toolbag (Timestamp Renders).applescript` starts the Toolbag executable directly
